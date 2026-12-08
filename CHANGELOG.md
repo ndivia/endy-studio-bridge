@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — Interactive Test Lab candidate
+- Two real browser windows using the shared transport and handshake engine.
+- Synthetic Character contribution, local invalid-slot test and bounded technical log.
+- Browser tests and Pages publication pending.
+
 ## 0.2.0 — Transport & Handshake candidate (2026-12-08)
 - Single-peer window transport and session engine.
 - Nine additional simulated transport/handshake tests; live browser POC pending.

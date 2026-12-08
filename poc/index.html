@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ENDY Bridge Lab — Image</title><link rel="stylesheet" href="./lab.css"></head>
+<body data-role="image"><main><header><small>ENDY / INFRASTRUCTURE / 0.2.1</small><h1>Image Studio Test Lab</h1><p>Synthetic data only. No production generator, library or persistence.</p></header>
+<section><h2>Connection</h2><p id="state" role="status">Idle</p><label>Peer page URL<input id="peerUrl" type="url"></label><p class="hint">Use the default for a same-origin smoke test. For a cross-origin test, enter a trusted deployment of this exact peer page.</p><div class="buttons"><button id="open">Open Character window</button><button id="connect" disabled>Connect</button></div><button id="disconnect" disabled>Disconnect locally</button></section>
+<section><h2>Transfer</h2><p>Accepted contributions: <strong id="count">0</strong></p><pre id="payload">No contribution received.</pre></section>
+<section><h2>Technical log</h2><p class="hint">Direction, action, type and correlation only. No personal data.</p><pre id="log" aria-live="polite"></pre><button id="clear">Clear log</button></section><footer>Candidate · Browser smoke test, not a production integration.</footer></main><script type="module" src="./lab.mjs"></script></body></html>
