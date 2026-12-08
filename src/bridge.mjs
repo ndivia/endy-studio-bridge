@@ -1,5 +1,5 @@
 import {validateBridgeEnvelope,validateInitialRequest} from './validation.mjs';
-const allowed=['contribution.apply','text.apply'];
+const allowed=['contribution.apply','text.apply','session.close'];
 const uuid=()=>crypto.randomUUID();
 const responseAction=a=>a==='session.hello'?'session.ready':a;
 // Single session per instance. On navigation or timeout, destroy and explicitly reconnect.
@@ -38,6 +38,10 @@ export function createBridge({transport,local,peer,initiator=false,capabilities=
    state='ready';terminal(m,'response','session.ready',{selectedVersion:'1.0',capabilities:negotiated});return;
   }
   if(m.sessionId!==sessionId)return;
+  if(m.type==='event'&&m.action==='session.close'){
+   if(state==='ready'&&negotiated.includes('session.close')&&m.replyTo===null&&Object.keys(m.payload).length===0)stop('DISCONNECTED_UNKNOWN_OUTCOME');
+   return;
+  }
   if(m.type==='response'||m.type==='error'){
    const p=pending.get(m.replyTo);if(!p||m.action!==responseAction(p.action))return;
    if(p.action==='session.hello'&&m.type==='response'){
@@ -68,6 +72,6 @@ export function createBridge({transport,local,peer,initiator=false,capabilities=
   get state(){return state;},get capabilities(){return [...negotiated];},
   connect(){if(!initiator||state!=='idle')return Promise.reject(Error('INVALID_STATE'));state='connecting';sessionId=makeId();return request('session.hello',{supportedVersions:['1.0'],capabilities},handshakeTimeout).catch(e=>{stop();throw e;});},
   sendContribution(action,payload){if(state!=='ready')return Promise.reject(Error('NOT_READY'));if(!negotiated.includes(action))return Promise.reject(Error('UNSUPPORTED_ACTION'));try{return request(action,payload,requestTimeout);}catch(e){return Promise.reject(e);}},
-  close:()=>stop()
+  close(){if(state==='ready'&&negotiated.includes('session.close')){try{send(envelope('event','session.close',{}));}catch{/* best effort only */}}stop('DISCONNECTED_UNKNOWN_OUTCOME');}
  };
 }

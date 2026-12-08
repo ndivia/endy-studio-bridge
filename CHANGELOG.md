@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3-dev — Integration Readiness candidate (2026-12-08)
+- Exact-origin launch helpers and optional correlated editor availability signal.
+- Optional negotiated session.close event; no change to Card or base Bridge envelope.
+- Ten additional tests and integration/staging notes; live browser integration pending.
+
 ## 0.2.2 — Perchance cross-origin candidate
 - Copy-paste standalone Perchance lab using the existing shared browser modules.
 - Effective origin diagnostics and fail-closed opaque-origin check.
