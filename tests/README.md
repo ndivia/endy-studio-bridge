@@ -1,0 +1,3 @@
+# Validation candidate
+
+Run `npm test` with Node 20+. No dependencies required. Fixtures are synthetic, shaped after the Character 0.4.2 makeCard implementation; they are not certified native editor exports. The validator enforces structural and selected semantic rules, not native editor internals or actual scene endpoint existence. Unknown future numbered slots are rejected rather than discarded. Legacy migration here covers standalone single-subject envelopes, not merging two cards. Ambiguous Image extensions require manual review. Text-only Vision request validation is separate from native contribution validation. Source/origin/session authorization, response correlation against outstanding requests, transport and browser tests remain future work.

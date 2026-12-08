@@ -1,0 +1,53 @@
+{
+  "protocolVersion": "1.0",
+  "metadata": {
+    "fixture": true
+  },
+  "character": {
+    "nativeData": {
+      "schemaVersion": "0.2.0",
+      "kind": "subject",
+      "family": "human",
+      "name": "Synthetic test subject",
+      "locks": [],
+      "phys": {
+        "species": "human",
+        "gender": "female"
+      },
+      "pose": {},
+      "outfit": {
+        "items": []
+      }
+    },
+    "promptContribution": {
+      "syntax": "perchance",
+      "density": "compact",
+      "text": "test subject",
+      "profiles": {
+        "perchance": "test subject",
+        "illustrious": "test subject",
+        "krea": "test subject",
+        "flux": "test subject"
+      }
+    },
+    "referenceImage": null,
+    "editorSettings": {
+      "mode": "quick",
+      "syntax": "perchance",
+      "density": "compact",
+      "scope": "subject"
+    },
+    "futureExtension": {
+      "keep": [
+        1,
+        "opaque"
+      ]
+    }
+  },
+  "idea": {},
+  "style": {},
+  "references": {},
+  "futureEnvelope": {
+    "keep": true
+  }
+}

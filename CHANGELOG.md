@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — Validation & Fixtures candidate (2026-12-08)
+- Synthetic fixtures based on inspected Character 0.4.2 export structure; not actual editor exports.
+- Pure JSON validation, legacy migration, five-slot add/edit checks and initial request validation.
+- 25 Node test cases; runtime and live integration still pending.
+- No production changes.
+
 ## 0.1.0 — Foundation draft (2026-12-08)
 - Candidate Card and Bridge contracts, security boundaries, structural schemas.
 - Documentation only; no runtime, deployed POC or production integration.
