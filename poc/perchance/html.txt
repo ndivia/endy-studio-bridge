@@ -1,3 +1,25 @@
+<style>
+#endyBridgeLab button {
+  appearance: none !important;
+  background: #25354a !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #71839b !important;
+  border-radius: 7px !important;
+  padding: 10px 14px !important;
+  font: 600 14px/1.4 system-ui, sans-serif !important;
+  cursor: pointer;
+}
+#endyBridgeLab button:hover:not(:disabled) { background: #354d69 !important; }
+#endyBridgeLab button:focus-visible { outline: 3px solid #8eb8ef !important; outline-offset: 3px; }
+#endyBridgeLab button:disabled {
+  background: #202936 !important;
+  color: #9da9b9 !important;
+  border-color: #495566 !important;
+  opacity: 1 !important;
+  cursor: not-allowed;
+}
+#endyBridgeLab #blState { color: #9ed8c2; }
+</style>
 <div id="endyBridgeLab" style="max-width:760px;margin:24px auto;padding:20px;background:#19212d;color:#e5eaf2;border-radius:12px;font:16px/1.5 system-ui,sans-serif;text-align:left">
 <h1 style="font-size:26px">ENDY — Perchance Bridge Lab 0.2.2</h1>
 <p>Synthetic data only. No production generator or personal library.</p>
