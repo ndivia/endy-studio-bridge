@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ENDY Card 1.1 candidate",
+  "type": "object",
+  "required": [
+    "protocolVersion",
+    "metadata",
+    "character",
+    "idea",
+    "style",
+    "references"
+  ],
+  "properties": {
+    "protocolVersion": {
+      "const": "1.1"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "character": {
+      "type": "object",
+      "required": [
+        "subject01",
+        "subject02",
+        "subject03",
+        "subject04",
+        "subject05"
+      ],
+      "properties": {
+        "subject01": {
+          "oneOf": [
+            {
+              "type": "object",
+              "maxProperties": 0
+            },
+            {
+              "type": "object",
+              "required": [
+                "instanceId",
+                "revision",
+                "nativeSection"
+              ],
+              "properties": {
+                "instanceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "libraryId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nativeSection": {
+                  "type": "object",
+                  "required": [
+                    "nativeData",
+                    "promptContribution"
+                  ],
+                  "properties": {
+                    "nativeData": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "promptContribution": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "subject02": {
+          "oneOf": [
+            {
+              "type": "object",
+              "maxProperties": 0
+            },
+            {
+              "type": "object",
+              "required": [
+                "instanceId",
+                "revision",
+                "nativeSection"
+              ],
+              "properties": {
+                "instanceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "libraryId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nativeSection": {
+                  "type": "object",
+                  "required": [
+                    "nativeData",
+                    "promptContribution"
+                  ],
+                  "properties": {
+                    "nativeData": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "promptContribution": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "subject03": {
+          "oneOf": [
+            {
+              "type": "object",
+              "maxProperties": 0
+            },
+            {
+              "type": "object",
+              "required": [
+                "instanceId",
+                "revision",
+                "nativeSection"
+              ],
+              "properties": {
+                "instanceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "libraryId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nativeSection": {
+                  "type": "object",
+                  "required": [
+                    "nativeData",
+                    "promptContribution"
+                  ],
+                  "properties": {
+                    "nativeData": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "promptContribution": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "subject04": {
+          "oneOf": [
+            {
+              "type": "object",
+              "maxProperties": 0
+            },
+            {
+              "type": "object",
+              "required": [
+                "instanceId",
+                "revision",
+                "nativeSection"
+              ],
+              "properties": {
+                "instanceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "libraryId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nativeSection": {
+                  "type": "object",
+                  "required": [
+                    "nativeData",
+                    "promptContribution"
+                  ],
+                  "properties": {
+                    "nativeData": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "promptContribution": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "subject05": {
+          "oneOf": [
+            {
+              "type": "object",
+              "maxProperties": 0
+            },
+            {
+              "type": "object",
+              "required": [
+                "instanceId",
+                "revision",
+                "nativeSection"
+              ],
+              "properties": {
+                "instanceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "libraryId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nativeSection": {
+                  "type": "object",
+                  "required": [
+                    "nativeData",
+                    "promptContribution"
+                  ],
+                  "properties": {
+                    "nativeData": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "promptContribution": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "idea": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

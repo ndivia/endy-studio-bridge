@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ENDY Bridge 1.0 candidate envelope",
+  "type": "object",
+  "required": [
+    "protocol",
+    "version",
+    "id",
+    "sessionId",
+    "source",
+    "target",
+    "type",
+    "action",
+    "replyTo",
+    "payload"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "endy.bridge"
+    },
+    "version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sessionId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "source": {
+      "enum": [
+        "image",
+        "character",
+        "idea",
+        "style",
+        "vision"
+      ]
+    },
+    "target": {
+      "enum": [
+        "image",
+        "character",
+        "idea",
+        "style",
+        "vision"
+      ]
+    },
+    "type": {
+      "enum": [
+        "request",
+        "response",
+        "event",
+        "error"
+      ]
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "replyTo": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "request"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "replyTo": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "enum": [
+              "response",
+              "error"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "replyTo": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}
