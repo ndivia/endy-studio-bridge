@@ -1,0 +1,88 @@
+<div id="endyBridgeLab" style="max-width:760px;margin:24px auto;padding:20px;background:#19212d;color:#e5eaf2;border-radius:12px;font:16px/1.5 system-ui,sans-serif;text-align:left">
+<h1 style="font-size:26px">ENDY — Perchance Bridge Lab 0.2.2</h1>
+<p>Synthetic data only. No production generator or personal library.</p>
+<p>Document URL: <code id="blUrl"></code><br>Effective origin: <code id="blOrigin"></code></p>
+<p>Connection: <strong id="blState" role="status">Loading modules…</strong></p>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button id="blOpen" disabled>Open Character window</button>
+<button id="blConnect" disabled>Connect</button>
+<button id="blClose" disabled>Disconnect locally</button>
+</div>
+<p>Accepted contributions: <strong id="blCount">0</strong></p>
+<pre id="blPayload" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#10141c;padding:12px">No contribution received.</pre>
+<h2 style="font-size:18px">Technical log</h2>
+<pre id="blLog" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#10141c;padding:12px"></pre>
+<button id="blClear">Clear log</button>
+</div>
+<script>
+(async function(){
+"use strict";
+const get=id=>document.getElementById(id);
+const base="https://ndivia.github.io/endy-studio-bridge/";
+const peerOrigin=new URL(base).origin;
+let bridge=null,peer=null,count=0,loaded=false,timer=null;
+const origin=globalThis.origin;
+get("blUrl").textContent=location.href.split("?").shift();
+get("blOrigin").textContent=String(origin);
+function log(message){
+ const box=get("blLog");
+ const lines=box.textContent.split("\n").filter(Boolean);
+ lines.push(new Date().toISOString().slice(11,23)+" "+message);
+ box.textContent=lines.slice(-100).join("\n");
+ box.scrollTop=box.scrollHeight;
+}
+function refresh(){
+ const state=bridge?.state??(loaded?"idle":"loading");
+ get("blState").textContent=state;
+ get("blOpen").disabled=!loaded;
+ get("blConnect").disabled=!bridge||state!=="idle";
+ get("blClose").disabled=!bridge||state==="closed";
+}
+get("blClear").onclick=()=>get("blLog").textContent="";
+try{
+ if(!origin||origin==="null"||new URL(origin).protocol!=="https:"||new URL(origin).origin!==origin)throw Error("OPAQUE_OR_UNSUPPORTED_ORIGIN");
+ if(origin===peerOrigin)throw Error("NOT_CROSS_ORIGIN");
+ const engine=await import(base+"src/bridge.mjs");
+ const transportModule=await import(base+"src/transport.mjs");
+ loaded=true;
+ log("Shared modules loaded; cross-origin target "+peerOrigin);
+ get("blOpen").onclick=()=>{
+  try{
+   bridge?.close();bridge=null;
+   if(peer&&!peer.closed)peer.close();
+   const url=new URL("poc/character.html",base);
+   url.searchParams.set("parentOrigin",origin);
+   peer=window.open(url.href,"_blank","popup,width=720,height=760");
+   if(!peer)throw Error("POPUP_BLOCKED");
+   const raw=transportModule.createWindowTransport({localWindow:window,peerWindow:peer,peerOrigin});
+   const describe=m=>String(m?.type)+" "+String(m?.action)+" "+String(m?.id??"").slice(0,8)+(m?.replyTo?" reply "+String(m.replyTo).slice(0,8):"");
+   const transport={send(m){log("OUT "+describe(m));raw.send(m);},subscribe(fn){return raw.subscribe(m=>{log("IN "+describe(m));fn(m);refresh();});},close(){raw.close();}};
+   bridge=engine.createBridge({transport,local:"image",peer:"character",initiator:true,capabilities:Array.of("contribution.apply"),onContribution(m){
+    count++;get("blCount").textContent=String(count);
+    get("blPayload").textContent=JSON.stringify(m.payload,null,2);
+    log("Synthetic payload accepted, no real mutation");
+    return {status:"accepted"};
+   }});
+   log("Peer opened; approve connection there before pressing Connect.");
+  }catch(e){bridge?.close();bridge=null;log("ERROR "+e.message);}
+  refresh();
+ };
+ get("blConnect").onclick=async()=>{
+  try{const pending=bridge.connect();refresh();await pending;log("Cross-origin handshake complete");}
+  catch(e){log("ERROR "+e.message);}
+  finally{refresh();}
+ };
+ get("blClose").onclick=()=>{bridge?.close();log("Local connection closed");refresh();};
+ timer=setInterval(()=>{
+  if(peer?.closed&&bridge&&bridge.state!=="closed"){bridge.close();log("Peer window closed");}
+  refresh();
+ },500);
+ window.addEventListener("pagehide",()=>{clearInterval(timer);bridge?.close();},{once:true});
+ refresh();
+}catch(e){
+ get("blState").textContent="BLOCKED";
+ log("ERROR "+e.message);
+ log("Check effective origin, sandbox and module loading in browser console. Do not bypass origin checks.");
+}
+})();
+</script>

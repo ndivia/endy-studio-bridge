@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 — Perchance cross-origin candidate
+- Copy-paste standalone Perchance lab using the existing shared browser modules.
+- Effective origin diagnostics and fail-closed opaque-origin check.
+- Same-origin 0.2.1 smoke test reported successful by operator; cross-origin pending.
+
 ## 0.2.1 — Interactive Test Lab candidate
 - Two real browser windows using the shared transport and handshake engine.
 - Synthetic Character contribution, local invalid-slot test and bounded technical log.
