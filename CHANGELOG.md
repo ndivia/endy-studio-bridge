@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.5-dev — Perchance Lifecycle Lab candidate
+- Record desktop loopback browser validation (10/10 same-origin and 7/7 cross-origin groups).
+- Fix stale waiting hint and prepare isolated HTTPS synthetic lab with fixed exact origin.
+- Publication and actual Perchance browser retest pending.
+
 ## 0.2.4-dev — Lifecycle Test Lab candidate
 - Isolated automatic handshake, logical close, fresh session and manual legacy fallback browser lab.
 - Four additional regression cases including real pinned legacy core and previous-session replay.

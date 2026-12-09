@@ -1,0 +1,125 @@
+<style>
+#endyBridgeLab button {
+  appearance: none !important;
+  background: #25354a !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #71839b !important;
+  border-radius: 7px !important;
+  padding: 10px 14px !important;
+  font: 600 14px/1.4 system-ui, sans-serif !important;
+  cursor: pointer;
+}
+#endyBridgeLab button:hover:not(:disabled) { background: #354d69 !important; }
+#endyBridgeLab button:focus-visible { outline: 3px solid #8eb8ef !important; outline-offset: 3px; }
+#endyBridgeLab button:disabled {
+  background: #202936 !important;
+  color: #9da9b9 !important;
+  border-color: #495566 !important;
+  opacity: 1 !important;
+  cursor: not-allowed;
+}
+#endyBridgeLab #blState { color: #9ed8c2; }
+</style>
+<div id="endyBridgeLab" style="max-width:760px;margin:24px auto;padding:20px;background:#19212d;color:#e5eaf2;border-radius:12px;font:16px/1.5 system-ui,sans-serif;text-align:left">
+<h1 style="font-size:26px">ENDY — Perchance Lifecycle Lab 0.2.5-dev</h1>
+<p>Synthetic data only. No production generator or personal library.</p>
+<p>Document URL: <code id="blUrl"></code><br>Effective origin: <code id="blOrigin"></code></p>
+<p>Connection: <strong id="blState" role="status">Loading modules…</strong></p><p>Session: <code id="blSession">—</code></p><p>Capabilities: <span id="blCaps">—</span></p><p id="blHint">Loading candidate modules…</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button id="blOpen" disabled>Open editor · automatic</button>
+<button id="blLegacy" disabled>Open legacy 0.2.2</button>
+<button id="blConnect" disabled>Manual Connect (fallback)</button>
+<button id="blClose" disabled>Disconnect logically</button>
+</div>
+<p>Accepted contributions: <strong id="blCount">0</strong></p>
+<pre id="blPayload" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#10141c;padding:12px">No contribution received.</pre>
+<h2 style="font-size:18px">Technical log</h2>
+<pre id="blLog" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#10141c;padding:12px"></pre>
+<button id="blClear">Clear log</button>
+</div>
+<script>
+(async function(){
+"use strict";
+const get=id=>document.getElementById(id);
+// Candidate assets must first be published to this isolated path on GitHub Pages.
+// Do not point at mutable raw GitHub modules or the stable lab.
+const base="https://ndivia.github.io/endy-studio-bridge/lifecycle-025/";
+const peerOrigin=new URL(base).origin;
+const authorizedOrigin="https://1a905f666eb4a1ae7c6dcf1a8ba293fb.perchance.org";
+let bridge=null,peer=null,count=0,loaded=false,poll=null,offReady=null,readyTimer=null,manual=false,session=null;
+const origin=globalThis.origin;
+get("blUrl").textContent=location.href.split("?").shift();
+get("blOrigin").textContent=String(origin);
+function log(message){
+ const box=get("blLog"),lines=box.textContent.split("\n").filter(Boolean);
+ lines.push(new Date().toISOString().slice(11,23)+" "+message);
+ box.textContent=lines.slice(-120).join("\n");box.scrollTop=box.scrollHeight;
+}
+function clearReady(){clearTimeout(readyTimer);readyTimer=null;offReady?.();offReady=null;}
+function refresh(){
+ if(peer?.closed&&bridge&&bridge.state!=="closed"){clearReady();bridge.close();log("Peer window closed");}
+ const state=bridge?.state??(loaded?"idle":"loading");
+ get("blState").textContent=state;
+ get("blSession").textContent=session??"—";
+ get("blCaps").textContent=bridge?.capabilities.join(", ")||"—";
+ get("blOpen").disabled=!loaded;get("blLegacy").disabled=!loaded;
+ get("blConnect").disabled=!manual||state!=="idle";
+ get("blClose").disabled=!bridge||state==="closed";
+ if(state==="ready")get("blHint").textContent="Connected. Transfer synthetic data in the editor.";
+ else if(state==="connecting")get("blHint").textContent="Negotiating session…";
+ else if(state==="closed")get("blHint").textContent="Disconnected. Open a new editor.";
+}
+function reset(){clearReady();bridge?.close();bridge=null;if(peer&&!peer.closed)peer.close();peer=null;session=null;manual=false;}
+function describe(m){return String(m?.type)+" "+String(m?.action??m?.protocol)+(m?.sessionId?" session "+m.sessionId.slice(0,8):"")+(m?.launchId?" launch "+m.launchId.slice(0,8):"");}
+get("blClear").onclick=()=>get("blLog").textContent="";
+try{
+ if(origin!==authorizedOrigin||new URL(origin).protocol!=="https:"||origin===peerOrigin)throw Error("UNAUTHORIZED_EFFECTIVE_ORIGIN");
+ const engine=await import(base+"src/bridge.mjs");
+ const transportModule=await import(base+"src/transport.mjs");
+ const integration=await import(base+"src/integration.mjs");
+ loaded=true;get("blHint").textContent="Open the editor to begin.";
+ log("Candidate modules loaded; target "+peerOrigin);
+ async function connect(expected){
+  if(bridge!==expected||expected.state!=="idle")return;
+  clearReady();manual=false;
+  try{const p=expected.connect();refresh();await p;if(bridge===expected)log("Handshake complete");}
+  catch(e){if(bridge===expected)log("ERROR "+e.message);}
+  finally{refresh();}
+ }
+ function open(legacy){
+  try{
+   reset();
+   const dest=new URL("poc/lifecycle/character.html",base);
+   if(legacy)dest.searchParams.set("legacy","1");
+   const launch=integration.buildLaunchURL({editorUrl:dest.href,parentOrigin:origin,editorOrigins:Array.of(peerOrigin)});
+   peer=window.open(launch.url,"_blank","popup,width=720,height=760");
+   if(!peer)throw Error("POPUP_BLOCKED");
+   const raw=transportModule.createWindowTransport({localWindow:window,peerWindow:peer,peerOrigin});
+   raw.subscribe(m=>log("IN "+describe(m)));
+   const transport={send(m){if(m?.action==="session.hello")session=m.sessionId;log("OUT "+describe(m));raw.send(m);},subscribe(fn){return raw.subscribe(fn);},close(){raw.close();}};
+   bridge=engine.createBridge({transport,local:"image",peer:"character",initiator:true,capabilities:Array.of("contribution.apply","session.close"),onContribution(m){
+    count++;get("blCount").textContent=String(count);get("blPayload").textContent=JSON.stringify(m.payload,null,2);log("Synthetic payload accepted, no real mutation");return {status:"accepted"};
+   }});
+   const expected=bridge;
+   if(legacy){manual=true;get("blHint").textContent="Wait for the legacy editor to be idle, then Manual Connect.";}
+   else{
+    offReady=integration.listenForEditorReady({transport,editor:"character",launchId:launch.launchId,onReady:()=>{if(bridge===expected){log("Editor available; automatic handshake");void connect(expected);}}});
+    readyTimer=setTimeout(()=>{if(bridge===expected&&expected.state==="idle"){clearReady();manual=true;get("blHint").textContent="Readiness timeout: check the editor before Manual Connect.";log("Readiness timeout");refresh();}},15000);
+    get("blHint").textContent="Waiting for editor.available.";
+   }
+   log(legacy?"Legacy popup opened":"Modern popup opened");
+  }catch(e){reset();log("ERROR "+e.message);}
+  refresh();
+ }
+ get("blOpen").onclick=()=>open(false);get("blLegacy").onclick=()=>open(true);
+ get("blConnect").onclick=()=>void connect(bridge);
+ get("blClose").onclick=()=>{clearReady();bridge?.close();log("Logical close requested; popup remains open");refresh();};
+ poll=setInterval(refresh,250);
+ window.addEventListener("pagehide",()=>{clearInterval(poll);clearReady();bridge?.close();},{once:true});
+ refresh();
+}catch(e){
+ get("blState").textContent="BLOCKED";get("blHint").textContent="Check exact effective origin and candidate publication.";
+ log("ERROR "+e.message);
+}
+})();
+</script>

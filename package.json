@@ -1,6 +1,6 @@
 {
   "name": "endy-studio-bridge",
-  "version": "0.2.4-dev",
+  "version": "0.2.5-dev",
   "private": true,
   "type": "module",
   "scripts": {

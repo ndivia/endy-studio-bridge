@@ -6,7 +6,10 @@ const role=document.body.dataset.role, isImage=role==='image';
 const ownOrigin=globalThis.origin;
 const loopback=['http://127.0.0.1:8000','http://127.0.0.1:8001','http://localhost:8000','http://localhost:8001'];
 const origins=ownOrigin==='null'?[]:[ownOrigin,...(loopback.includes(ownOrigin)?loopback:[])];
+// Fixed synthetic test-lab origin observed on 2026-12-08. Not a production allowlist.
+const perchanceLabOrigin='https://1a905f666eb4a1ae7c6dcf1a8ba293fb.perchance.org';
 const allowed=[...new Set(origins)];
+const parentOrigins=[...allowed,...(ownOrigin==='https://ndivia.github.io'?[perchanceLabOrigin]:[])];
 const capabilities=['contribution.apply','session.close'];
 const nativeSection={nativeData:{schemaVersion:'0.2.0',kind:'subject',name:'Synthetic lifecycle subject'},promptContribution:{syntax:'perchance',text:'synthetic test subject',profiles:{perchance:'synthetic test subject'}},futureExtension:{keep:true}};
 let bridge=null,peer=null,raw=null,offReady=null,readyTimer=null,poll=null,mode='modern',count=0,session=null,manual=false,busy=false;
@@ -18,7 +21,7 @@ function refresh(){
  const state=bridge?.state??'idle';
  $('state').textContent=state;$('session').textContent=session??'—';$('caps').textContent=bridge?.capabilities.join(', ')||'—';
  $('close').disabled=!bridge||state==='closed';
- if(isImage){$('connect').disabled=!manual||state!=='idle';}
+ if(isImage){$('connect').disabled=!manual||state!=='idle';if(state==='ready')$('hint').textContent='Connected. Transfer synthetic data in the editor.';else if(state==='connecting')$('hint').textContent='Negotiating session…';else if(state==='closed')$('hint').textContent='Disconnected. Open a new editor to establish a fresh session.';}
  else{for(const id of ['send','invalid','stale'])$(id).disabled=state!=='ready'||busy;}
 }
 function describe(m){return [m?.type,m?.action??m?.protocol,m?.sessionId?'session '+m.sessionId.slice(0,8):'',m?.launchId?'launch '+m.launchId.slice(0,8):''].filter(Boolean).join(' ');}
@@ -63,7 +66,7 @@ if(isImage){
  $('open').disabled=!allowed.length;$('legacy').disabled=!allowed.length;
 }else{
  try{
-  const ctx=readLaunchContext({url:location.href,imageOrigins:allowed,opener:window.opener,allowLocalhost:loopback.includes(ownOrigin)});
+  const ctx=readLaunchContext({url:location.href,imageOrigins:parentOrigins,opener:window.opener,allowLocalhost:loopback.includes(ownOrigin)});
   if(!ctx)throw Error('Open from Image Lifecycle Lab');
   mode=new URL(location.href).searchParams.get('legacy')==='1'?'legacy':'modern';
   const engine=mode==='legacy'?(await import('./legacy/bridge.mjs')).createBridge:createBridge;
