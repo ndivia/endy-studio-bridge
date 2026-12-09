@@ -1,0 +1,75 @@
+{
+  "futureExtension": {
+    "nested": {
+      "value": [
+        "preserve",
+        1,
+        true
+      ]
+    }
+  },
+  "nativeData": {
+    "schemaVersion": "0.2.0",
+    "kind": "subject",
+    "family": "human",
+    "name": "Endy",
+    "locks": [
+      "phys.hairColor",
+      "phys.eyeColor"
+    ],
+    "phys": {
+      "species": "human",
+      "gender": "female",
+      "age": "25 years old",
+      "build": "slim athletic",
+      "face": "oval",
+      "hairColor": "honey blonde",
+      "hairstyle": "low ponytail",
+      "eyeColor": "ice blue",
+      "eyeShape": "almond-shaped eyes",
+      "upperBuild": "toned upper body",
+      "makeup": "natural makeup"
+    },
+    "pose": {
+      "posture": "standing",
+      "expression": "gentle smile"
+    },
+    "outfit": {
+      "items": [
+        {
+          "type": "cotton shirt",
+          "slot": "top",
+          "color": "navy blue",
+          "material": "",
+          "fit": "",
+          "condition": "",
+          "closure": "",
+          "detail": "",
+          "locked": true,
+          "essential": false
+        }
+      ]
+    }
+  },
+  "promptContribution": {
+    "syntax": "perchance",
+    "density": "compact",
+    "text": "woman, 25 years old, slim athletic, toned upper body, oval face, almond-shaped ice blue eyes, honey blonde hair tied in a low ponytail, natural makeup, standing, gentle smile, navy blue cotton shirt",
+    "profiles": {
+      "perchance": "woman, 25 years old, slim athletic, toned upper body, oval face, almond-shaped ice blue eyes, honey blonde hair tied in a low ponytail, natural makeup, standing, gentle smile, navy blue cotton shirt",
+      "illustrious": "1girl, 25 years old, slim athletic, toned upper body, oval face, ice blue eyes, almond-shaped eyes, honey blonde hair, low ponytail, natural makeup, standing, gentle smile, navy blue cotton shirt",
+      "krea": "Subject: woman, 25 years old, slim athletic, toned upper body, oval face, almond-shaped ice blue eyes, honey blonde hair tied in a low ponytail, natural makeup. Pose and expression: standing, gentle smile. Wearing navy blue cotton shirt.",
+      "flux": "Subject: woman, 25 years old, slim athletic, toned upper body, oval face, almond-shaped ice blue eyes, honey blonde hair tied in a low ponytail, natural makeup. Pose and expression: standing, gentle smile. Wearing navy blue cotton shirt."
+    }
+  },
+  "referenceImage": {
+    "name": "test.png",
+    "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aL2sAAAAASUVORK5CYII="
+  },
+  "editorSettings": {
+    "mode": "quick",
+    "syntax": "perchance",
+    "density": "compact",
+    "scope": "subject"
+  }
+}

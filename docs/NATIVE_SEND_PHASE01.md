@@ -1,0 +1,28 @@
+# Native Send — Phase 01 convergence (0.3.0 candidate)
+
+Date 2026-12-09. Bridge owners: shared transport/validation. Image owners: Card state, prompt and UI. Character owners: native compiler, editor, workspace. Image 0.7.1 continues independently; Image 0.7.2 is joint integration target. Character bridge-phase-01 latest inspected 135db042c7011debc6bb8cecc485d9588dd334f7. No stable deployment authorized.
+
+## Pinned desktop-validated runtime
+
+Use src/bridge.mjs, src/transport.mjs, src/validation.mjs, src/integration.mjs from exact Bridge commit eef772a5ef393e9b9750715df0d458620021b926 (0.2.5-dev). These modules passed synthetic desktop lab including HTTPS; see HTTPS_VALIDATION_0.2.5.md. Do not fetch mutable dev/main at runtime. Isolated lab publication 058ff5884d17745a84a3f57e641af1cddc4a330d is not an approved production distribution. Character's current 0.2.2 runtime remains compatible for manual hello; automatic availability and negotiated close require the optional newer helpers on both sides. Review and pin update explicitly; no mandatory simultaneous upgrade. Card candidate 1.1, bridge envelope 1.0, Character export 1.0/native schema 0.2.0 unchanged.
+
+## Before joint browser test
+
+Image reports actual 0.7.2 test URL and effective frame origin (globalThis.origin), observed across reloads. Character reports isolated HTTPS staging origin/URL. The synthetic lab origin is NOT the actual Image allowlist. Same GitHub Pages origin means shared IndexedDB/localStorage, regardless of path. Use separately authorized HTTPS host for Character staging, or a separately reviewed storage namespace with disposable browser profile and no live personal data. Loopback can be used for local adapter checks, not as the assumed HTTPS deployment. Configure exact reciprocal allowlists, retain WindowProxy/opener, no wildcard or dynamic trust. If popup or sandbox blocks communication, fail closed. Do not change stable editors or public generator.
+
+## Image 0.7.2 receiver
+
+Use actual Image 0.7.1 candidate code as base. Open Character from explicit user action, buildLaunchURL and listenForEditorReady for modern runtime; wait for hello listener and manual Connect for 0.2.2. Retain one session per popup; close/dispose and use fresh session on reopen. No auto generation.
+Incoming contribution.apply payload: {destination:{kind:"character"},nativeSection:<complete original section>}. No slot required. Image owns slot selection; first free by default, five fixed subject01..05 fields. Validate nativeData schema compatibility and all four compiled profile strings in adapter. Preserve referenceImage, editorSettings, locks, opaque fields and every other Card section. Use addCharacter or equivalent validated nonmutating operation; fresh UUID, revision 0. Recompile Perchance from profiles.perchance using current composition rules (including zero Idea subjects suppressing rather than deleting character data). Commit Card and update prompt/UI coherently before responding applied. No actual generation. If validation or prompt preparation fails, preserve previous state. No silent replacement; full/occupied slots reject in Phase 01, manual replacement can be considered later. A user-declined action can return cancelled. 0.2.5 core converts handler exceptions to HANDLER_ERROR (not SLOT_FULL or other custom remote codes); show precise local diagnostic, generic remote failure. Do not invent a wire error extension in adapter. accepted is only for synthetic labs. No bridge IDs in persisted Card. Preserve SAVE EXT, historical NDY, legacy import and snapshots.
+
+## Character 0.4.3-dev sender
+
+Reuse makeCard(state).character and existing adapter. Send only by explicit click, after readiness and negotiated contribution.apply. For new runtime, install responder first then announce editor.available with validated bridgeLaunchId; advertise optional session.close. Legacy manual fallback remains valid. Do not clear/edit local workspace after send. Only applied is success; cancelled, accepted, error and timeout are not. Map DISCONNECTED_UNKNOWN_OUTCOME to reconciliation message if updating adapter. 1 MiB conservative envelope limit (includes base64); complete Card export remains fallback for larger reference images. No stripping, compression or chunking. No auto retry.
+
+## Convergence acceptance
+
+Local receiver/sender checks plus one isolated HTTPS desktop joint test: native compiled Endy or disposable character (not real personal library), four profiles and small reference survive intact; first free slot and distinct identities for subsequent sends; count five and sixth rejected without mutation; explicit occupied slot rejected; no automatic generation; compiled prompt updated correctly; cancellation/error/timeout preserve work, no blind retry; export/import and SAVE EXT regression in Image Studio; close/reopen and legacy fallback smoke test. Use actual editor exports, compare nativeSection deep equality (not just display or prompt). Fixture from Character compiler at 135db042c7011debc6bb8cecc485d9588dd334f7 is included in Bridge tests; reference receiver is simulation, not Image Studio. Mobile and >1 MiB reference transfer remain separate workstreams, not prerequisites for local development. No library, Edit, Vision or global Randomizer feature in this phase.
+
+## Ownership and reporting
+
+Each Studio implements only its own adapter and UI in development. Bridge keeps protocol and shared runtime pinned. Report exact candidate commit/source, origin configuration, test environment, test results and outstanding blockers to this chat. No production merge until joint review.

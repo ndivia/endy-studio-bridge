@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-dev — Native Send convergence candidate
+- Record successful operator-confirmed desktop HTTPS lifecycle test.
+- Freeze 0.2.5 runtime for adapter convergence; no transport code changes.
+- Add actual compiler-generated Character fixture and five reference-receiver integration tests.
+- Actual Studio browser integration and mobile remain pending.
+
 ## 0.2.5-dev — Perchance Lifecycle Lab candidate
 - Record desktop loopback browser validation (10/10 same-origin and 7/7 cross-origin groups).
 - Fix stale waiting hint and prepare isolated HTTPS synthetic lab with fixed exact origin.
