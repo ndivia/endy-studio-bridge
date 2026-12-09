@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.4-dev — Lifecycle Test Lab candidate
+- Isolated automatic handshake, logical close, fresh session and manual legacy fallback browser lab.
+- Four additional regression cases including real pinned legacy core and previous-session replay.
+- No production Pages changes; manual browser collaudo pending.
+
 ## 0.2.3-dev — Integration Readiness candidate (2026-12-08)
 - Exact-origin launch helpers and optional correlated editor availability signal.
 - Optional negotiated session.close event; no change to Card or base Bridge envelope.
