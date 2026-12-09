@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ENDY Lifecycle Lab — Character</title><link rel="stylesheet" href="../lab.css"></head>
+<body data-role="character"><main><header><small>ENDY / INFRASTRUCTURE / 0.2.4-dev</small><h1>Character — Lifecycle Lab</h1><p>Synthetic data only. No library, generator or storage.</p><p>Origin: <code id="origin"></code></p></header>
+<section><h2>Session</h2><p id="state" role="status">Loading</p><p>Session: <code id="session">—</code></p><p>Capabilities: <span id="caps">—</span></p><p id="mode"></p>
+<button id="close" disabled>Disconnect logically</button></section>
+<section><h2>Transfer</h2><button id="send" disabled>Send synthetic Character</button><button id="invalid" disabled>Test invalid slot</button><button id="stale" disabled>Send foreign-session test</button><p id="result" role="status"></p></section>
+<section><h2>Technical log</h2><pre id="log" aria-live="polite"></pre><button id="clear">Clear log</button></section><footer>Development candidate · not production.</footer></main><script type="module" src="./lab.mjs"></script></body></html>
