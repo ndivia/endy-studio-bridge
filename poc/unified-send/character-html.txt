@@ -1,0 +1,11 @@
+<div id="endySendLab">Loading test…</div>
+<script>
+(async()=>{
+ const root=document.getElementById("endySendLab");
+ try{
+  const {mountLab}=await import("https://ndivia.github.io/endy-studio-bridge/poc/unified-send/lab.mjs");
+  root.textContent="";
+  await mountLab({root,role:"character",imageUrl:"https://perchance.org/endy-send-image-test"});
+ }catch(e){root.textContent="Lab unavailable: "+e.message;}
+})();
+</script>

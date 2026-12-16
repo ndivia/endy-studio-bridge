@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Unified Send — synthetic relay</title>
+<script type="module">
+import {CHANNEL,validWire} from './network.mjs';
+const expected=new URLSearchParams(location.hash.slice(1)).get('parentOrigin');
+// Lab binding only: source + exact per-mount parent origin, not a production allowlist.
+if(!expected||!/^https:\/\/(?:[a-z0-9-]+\.)?perchance\.org$/i.test(expected)||window===parent)
+  throw Error('INVALID_LAB_PARENT');
+const bus=new BroadcastChannel(CHANNEL);
+const ready=()=>parent.postMessage({channel:CHANNEL,type:'ready'},expected);
+window.addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==expected||e.data?.channel!==CHANNEL)return;
+  if(e.data.type==='probe')ready();
+  if(e.data.type==='wire'&&validWire(e.data.wire))bus.postMessage(e.data.wire);
+});
+bus.onmessage=e=>{if(validWire(e.data))parent.postMessage({channel:CHANNEL,type:'wire',wire:e.data},expected);};
+ready();
+</script>
