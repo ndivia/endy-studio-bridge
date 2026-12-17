@@ -18,20 +18,31 @@ function mockWindow(){
  return {closed:false,addEventListener(t,fn){if(t==='message')listeners.add(fn);},removeEventListener(t,fn){if(t==='message')listeners.delete(fn);},emit(e){for(const f of listeners)f(e);}};
 }
 test('same-origin relay participant can observe discovery and Bridge envelopes',async t=>{
- const b=bus(),seen=[],spy=b.connect(),sender=createNetwork({role:'character',link:b.connect()}),receiver=createNetwork({role:'image',link:b.connect()});
- t.after(()=>{spy.close();sender.close();receiver.close();});
+ const b=bus(),seen=[],received=[],spy=b.connect(),sender=createNetwork({role:'character',link:b.connect()});
+ let receiverBridge;
+ const receiver=createNetwork({role:'image',link:b.connect(),onHello(peer,sessionId){
+  // Bind the responder to the actual incoming session before dispatching hello.
+  if(receiverBridge)return;
+  receiverBridge=createBridge({local:'image',peer:'character',transport:receiver.transport(peer,sessionId),
+   capabilities:['contribution.apply'],onContribution(m){received.push(m);return {status:'applied'};}});
+ }});
+ t.after(()=>{receiverBridge?.close();spy.close();sender.close();receiver.close();});
  spy.subscribe(w=>seen.push(w));
  assert.deepEqual(await sender.scan(25),[receiver.id]);
  assert.ok(seen.some(w=>w.kind==='discover'));
  assert.ok(seen.some(w=>w.kind==='found'));
- const tx=sender.transport(receiver.id),rx=receiver.transport(sender.id);
- const received=[];rx.subscribe(m=>received.push(m));
- const bridge=createBridge({local:'character',peer:'image',transport:tx,initiator:true,capabilities:['contribution.apply'],handshakeTimeout:150,requestTimeout:150});
+ const bridge=createBridge({local:'character',peer:'image',transport:sender.transport(receiver.id),initiator:true,capabilities:['contribution.apply'],handshakeTimeout:250,requestTimeout:250});
  t.after(()=>bridge.close());
- // We do not need to complete the handshake to show the broadcast envelope is observable.
- await assert.rejects(bridge.connect(),/TIMEOUT_UNKNOWN_OUTCOME/);
+ await bridge.connect();
+ const nativeSection=fixture(sender.id,1);
+ assert.deepEqual(await bridge.sendContribution('contribution.apply',{destination:{kind:'character'},nativeSection}),{status:'applied'});
  assert.ok(seen.some(w=>w.kind==='bridge'&&w.envelope.action==='session.hello'));
- assert.ok(received.some(m=>m.action==='session.hello'));
+ assert.ok(seen.some(w=>w.kind==='bridge'&&w.envelope.action==='session.ready'));
+ assert.equal(received.length,1);
+ assert.deepEqual(received[0].payload.nativeSection,nativeSection);
+ // The third participant sees the same synthetic payload without being a session peer.
+ const observed=seen.find(w=>w.kind==='bridge'&&w.envelope.action==='contribution.apply'&&w.envelope.type==='request');
+ assert.deepEqual(observed?.envelope.payload.nativeSection,nativeSection);
 });
 test('a same-origin relay participant can forge a found response using a victim instance ID',async t=>{
  const b=bus(),attacker=b.connect(),sender=createNetwork({role:'character',link:b.connect()}),victimId=crypto.randomUUID();
