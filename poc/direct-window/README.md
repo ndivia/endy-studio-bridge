@@ -4,7 +4,7 @@ This lab uses **real browser windows**, the shared direct Window adapter, Bridge
 
 ## Run locally
 
-From the repository root on the `dev` branch, start `python3 -m http.server 8000`. Open `http://localhost:8000/poc/direct-window/character.html` in a browser. The localhost origin is intentionally accepted **only within this test lab** (the underlying adapter still requires HTTPS except when explicitly configured for loopback; the current adapter does not enable loopback, so use HTTPS preview as described below).
+From the repository root on the `dev` branch, start `python3 -m http.server 8000`. Open `http://localhost:8000/poc/direct-window/character.html` in a browser. Loopback HTTP is enabled explicitly by this test lab only; production adapters remain HTTPS-first.
 
 **Recommended:** use an HTTPS Codespaces forwarded port / trusted HTTPS preview of the `dev` repository and open `/poc/direct-window/character.html` there. Do not assume GitHub Pages serves the `dev` branch.
 
