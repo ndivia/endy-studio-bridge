@@ -3,6 +3,7 @@ import {addCharacter,SUBJECT_SLOTS} from '../../src/validation.mjs';
 import {fixture} from '../../src/unified-discovery-synthetic.mjs';
 const $=id=>document.getElementById(id);
 const isImage=document.body.dataset.role==='image',origin=location.origin;
+const allowLocalhost=location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname);
 $('origin').textContent=origin;
 let card={protocolVersion:'1.1',metadata:{},character:Object.fromEntries(SUBJECT_SLOTS.map(k=>[k,{}])),idea:{},style:{},references:{}};
 let sender=null,peerWindow=null,seq=0;
@@ -14,7 +15,7 @@ updateSlots();
 function isReady(e){return e.origin===origin&&e.source===peerWindow&&e.data?.protocol==='endy.direct-window.lab'&&e.data?.type==='ready';}
 function receiveFrom(w){
  if(!w||receivers.has(w))return;
- const bridge=createDirectWindowSession({localWindow:window,peerWindow:w,peerOrigin:origin,allowedPeerOrigins:[origin],local:'image',peer:'character',capabilities:['contribution.apply','session.close'],onContribution(m){
+ const bridge=createDirectWindowSession({localWindow:window,peerWindow:w,peerOrigin:origin,allowedPeerOrigins:[origin],allowLocalhost,local:'image',peer:'character',capabilities:['contribution.apply','session.close'],onContribution(m){
   const next=addCharacter(card,m.payload.nativeSection,{instanceId:crypto.randomUUID()});
   card=next;updateSlots();log('APPLIED '+m.id.slice(0,8));return {status:'applied'};
  }});
@@ -25,7 +26,7 @@ function receiveFrom(w){
 async function connectSender(){
  if(sender||!peerWindow)return;
  try{
-  sender=createDirectWindowSession({localWindow:window,peerWindow,peerOrigin:origin,allowedPeerOrigins:[origin],local:'character',peer:'image',initiator:true,capabilities:['contribution.apply','session.close'],handshakeTimeout:5000,requestTimeout:5000});
+  sender=createDirectWindowSession({localWindow:window,peerWindow,peerOrigin:origin,allowedPeerOrigins:[origin],allowLocalhost,local:'character',peer:'image',initiator:true,capabilities:['contribution.apply','session.close'],handshakeTimeout:5000,requestTimeout:5000});
   await sender.connect();status('Connected to Image');$('send').disabled=false;$('invalid').disabled=false;
  }catch(e){status('Connection failed: '+e.message);sender?.close();sender=null;}
 }
@@ -40,7 +41,7 @@ if(isImage){
  };
  window.addEventListener('message',e=>{
   if(e.origin!==origin||e.data?.protocol!=='endy.direct-window.lab'||e.data?.type!=='hello'||e.source===window)return;
-  if(receivers.has(e.source))receiveFrom(e.source); // idempotent, no repeated handshake
+  if(receivers.has(e.source))e.source.postMessage({protocol:'endy.direct-window.lab',type:'ready'},origin);
  });
 }else{
  $('help').textContent='Open Image from this page, or if opened by Image wait for the direct handshake. Send 5 synthetic contributions; the sixth must be rejected.';
