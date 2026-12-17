@@ -1,0 +1,32 @@
+name: Direct Window Lab — isolated build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-lab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout lab from dev
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          persist-credentials: false
+      - name: Assemble synthetic browser lab
+        run: |
+          set -eu
+          mkdir -p _site/poc/direct-window _site/src
+          cp poc/direct-window/{character.html,image.html,lab.mjs} _site/poc/direct-window/
+          cp src/{bridge.mjs,validation.mjs,transport.mjs,integration.mjs,direct-window-session.mjs,unified-discovery-synthetic.mjs} _site/src/
+          touch _site/.nojekyll
+          test -f _site/poc/direct-window/character.html
+          test -f _site/poc/direct-window/image.html
+      - name: Upload isolated lab artifact (does not replace existing Pages)
+        uses: actions/upload-artifact@v4
+        with:
+          name: endy-direct-window-lab
+          path: _site/
+          retention-days: 7
