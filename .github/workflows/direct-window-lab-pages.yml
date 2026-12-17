@@ -1,0 +1,36 @@
+name: Direct Window Lab — Pages (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: direct-window-lab-pages
+  cancel-in-progress: false
+
+jobs:
+  publish-lab:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble isolated synthetic lab
+        run: |
+          mkdir -p _site/poc/direct-window _site/src
+          cp poc/direct-window/{character.html,image.html,lab.mjs} _site/poc/direct-window/
+          cp src/{bridge.mjs,validation.mjs,transport.mjs,integration.mjs,direct-window-session.mjs,unified-discovery-synthetic.mjs} _site/src/
+          touch _site/.nojekyll
+          test ! -f _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
