@@ -54,6 +54,12 @@ test('five sequential direct transfers fill five slots; sixth fails without chan
  t.after(()=>p.close());await p.sender.connect();
  for(let i=1;i<=5;i++)assert.equal((await p.sender.sendContribution('contribution.apply',{destination:{kind:'character'},nativeSection:fixture(crypto.randomUUID(),i)})).status,'applied');
  const before=structuredClone(card);
- await assert.rejects(p.sender.sendContribution('contribution.apply',{destination:{kind:'character'},nativeSection:fixture(crypto.randomUUID(),6)}),/HANDLER_ERROR/);
+ await assert.rejects(p.sender.sendContribution('contribution.apply',{destination:{kind:'character'},nativeSection:fixture(crypto.randomUUID(),6)}),/SLOT_FULL/);
  assert.equal(commits,5);assert.deepEqual(card,before);
+});
+
+test('unknown handler failures remain generic and do not expose exception details',async t=>{
+ const p=pairSessions({onContribution(){throw Error('SECRET_INTERNAL_DETAIL');}});
+ t.after(()=>p.close());await p.sender.connect();
+ await assert.rejects(p.sender.sendContribution('contribution.apply',{destination:{kind:'character'},nativeSection:fixture(crypto.randomUUID(),1)}),/HANDLER_ERROR/);
 });

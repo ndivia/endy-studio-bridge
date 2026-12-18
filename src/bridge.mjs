@@ -64,7 +64,7 @@ export function createBridge({transport,local,peer,initiator=false,capabilities=
    if(state!=='ready')return;
    if(!result||!['accepted','applied','cancelled'].includes(result.status))throw Error('INVALID_RESULT');
    terminal(m,'response',m.action,{status:result.status});
-  }catch{if(state==='ready')terminal(m,'error',m.action,{code:'HANDLER_ERROR'});}
+  }catch(e){if(state==='ready')terminal(m,'error',m.action,{code:e?.message==='SLOT_FULL'?'SLOT_FULL':'HANDLER_ERROR'});}
   finally{inflight.delete(m.id);}
  }
  const unsubscribe=transport.subscribe(m=>{void receive(m).catch(()=>stop());});
