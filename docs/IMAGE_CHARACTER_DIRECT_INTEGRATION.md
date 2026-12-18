@@ -13,3 +13,5 @@ Image integration:
 Limitations: the adapter does not find a bookmarked Image tab, implement Image Card/UI state, persist data, or validate live Perchance origins. It must not be presented as a completed production integration. CI tests use mocked windows and real Bridge code; desktop/Android live Image verification remains outstanding.
 
 Security: exact origin + WindowProxy source, one launch nonce for bootstrap correlation, negotiated session; launch nonce is not a standalone authentication secret. Keep real data off the synthetic relay.
+
+The reusable adapter now bounds the wait for editor.available separately from the handshake (readinessTimeout, defaults to handshakeTimeout). A reachable editor opened by its controller is focused without navigation; closed or timed-out sessions are released and can be reopened on another explicit click. No automatic retry or discovery. Existing Image receiver implementations need not be replaced.

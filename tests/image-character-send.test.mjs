@@ -44,3 +44,14 @@ test('Image callback cancellation leaves existing Card unchanged',async t=>{
 test('untrusted Character origin is rejected before launch',()=>{
  const {a}=windows();assert.throws(()=>createImageCharacterSend({localWindow:a,characterUrl:'https://attacker.example.org',characterOrigins:['https://character.example.org'],openWindow:()=>{},applyCharacter:()=>({status:'applied'})}),/UNTRUSTED_ORIGIN/);
 });
+
+test('no editor.available times out and permits explicit relaunch',async t=>{
+ const {a,b}=windows();let launches=0;
+ const receiver=createImageCharacterSend({localWindow:a,characterUrl:'https://character.example.org/editor',characterOrigins:[b.location.origin],openWindow:()=>{launches++;return b},readinessTimeout:15,pollMs:5,applyCharacter(){throw Error('UNEXPECTED_APPLY')}});
+ t.after(()=>receiver.close());await receiver.launch();await new Promise(r=>setTimeout(r,30));assert.equal(receiver.state,'disconnected');assert.equal(receiver.peerWindow,null);await receiver.launch();assert.equal(launches,2);
+});
+test('existing reachable window is focused; closed peer can be relaunched',async t=>{
+ const {a,b}=windows();let launches=0,focus=0; b.focus=()=>focus++;
+ const receiver=createImageCharacterSend({localWindow:a,characterUrl:'https://character.example.org/editor',characterOrigins:[b.location.origin],openWindow:()=>{launches++;b.closed=false;return b},pollMs:5,applyCharacter(){throw Error('UNEXPECTED_APPLY')}});
+ t.after(()=>receiver.close());const url=await receiver.launch();assert.equal(await receiver.launch(),url);assert.equal(launches,1);assert.equal(focus,1);b.closed=true;await new Promise(r=>setTimeout(r,20));assert.equal(receiver.state,'disconnected');assert.notEqual(await receiver.launch(),url);assert.equal(launches,2);
+});
