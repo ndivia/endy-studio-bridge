@@ -27,7 +27,7 @@ export function validWire(w) {
   if(m.type==='request')return m.source==='character'&&exact(p,['destination','nativeSection'])&&exact(p.destination,['kind'])&&p.destination.kind==='character'&&matchesFixture(p.nativeSection,w.from);
   if(m.source!=='image')return false;
   if(m.type==='response')return exact(p,['status'])&&['accepted','applied','cancelled'].includes(p.status);
-  return m.type==='error'&&exact(p,['code'])&&['HANDLER_ERROR','UNSUPPORTED_ACTION','INVALID_PAYLOAD'].includes(p.code);
+  return m.type==='error'&&exact(p,['code'])&&['HANDLER_ERROR','SLOT_FULL','UNSUPPORTED_ACTION','INVALID_PAYLOAD'].includes(p.code);
 }
 export function createNetwork({role,link,id=crypto.randomUUID(),onHello=()=>{}}) {
   if(!['image','character'].includes(role)||!isId(id))throw Error('INVALID_INSTANCE');
