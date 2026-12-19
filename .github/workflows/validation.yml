@@ -2,7 +2,7 @@ name: Bridge validation
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, staging/consolidate-perchance-tabs-20261219]
   pull_request:
     branches: [main, dev]
   workflow_dispatch:
