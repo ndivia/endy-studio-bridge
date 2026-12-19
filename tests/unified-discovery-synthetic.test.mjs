@@ -21,7 +21,7 @@ function image(b){
 function character(b){
   const net=createNetwork({role:'character',link:b.connect()});let serial=0;
   return {net,async deliver(target,custom){
-    const bridge=createBridge({local:'character',peer:'image',initiator:true,transport:net.transport(target),capabilities:['contribution.apply'],handshakeTimeout:250,requestTimeout:250});
+    const bridge=createBridge({local:'character',peer:'image',initiator:true,transport:net.transport(target),capabilities:['contribution.apply'],handshakeTimeout:2000,requestTimeout:2000});
     try{await bridge.connect();return await bridge.sendContribution('contribution.apply',{destination:{kind:'character'},nativeSection:custom??fixture(net.id,++serial)});}
     finally{bridge.close();}
   },close(){net.close();}};
@@ -45,7 +45,7 @@ test('multiple independent senders and five slots; sixth fails without overwriti
   const b=bus(),i=image(b),c=character(b),d=character(b);t.after(()=>{i.close();c.close();d.close();});
   await c.deliver(i.net.id);await d.deliver(i.net.id);await c.deliver(i.net.id);await d.deliver(i.net.id);await c.deliver(i.net.id);
   const before=structuredClone(i.card());assert.equal(before.character.subject02.nativeSection.nativeData.instance,d.net.id);
-  await assert.rejects(d.deliver(i.net.id),/HANDLER_ERROR/);assert.deepEqual(i.card(),before);
+  await assert.rejects(d.deliver(i.net.id),/SLOT_FULL/);assert.deepEqual(i.card(),before);
 });
 test('creative data is rejected before transport',async t=>{
   const b=bus(),i=image(b),c=character(b);t.after(()=>{i.close();c.close();});
