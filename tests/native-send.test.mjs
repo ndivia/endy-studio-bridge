@@ -31,7 +31,7 @@ test('pinned 0.2.2 Character core can send same native section and receive appli
 });
 test('five sequential native transfers get unique instances and sixth cannot mutate full card',async t=>{
  const x=setup(t);await x.a.connect();for(let i=0;i<5;i++)assert.equal((await x.b.sendContribution('contribution.apply',payload)).status,'applied');
- const before=structuredClone(x.state());assert.equal(new Set(SUBJECT_SLOTS.map(k=>before.card.character[k].instanceId)).size,5);await assert.rejects(x.b.sendContribution('contribution.apply',payload),/HANDLER_ERROR/);assert.deepEqual(x.state(),before);
+ const before=structuredClone(x.state());assert.equal(new Set(SUBJECT_SLOTS.map(k=>before.card.character[k].instanceId)).size,5);await assert.rejects(x.b.sendContribution('contribution.apply',payload),/SLOT_FULL/);assert.deepEqual(x.state(),before);
 });
 test('occupied explicit slot rejected and duplicate request does not reapply',async t=>{
  const x=setup(t);await x.a.connect();await x.b.sendContribution('contribution.apply',payload);
